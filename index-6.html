@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>TM JEWELLERY - THIRUPALUGAMAM</title>
+<style>
+:root{color-scheme:dark;--gold:#e8bd58;--bg:#101010;--card:#1b1b1b;--muted:#b9b9b9}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#090909,#202020);color:#f7f2e8;font-family:system-ui,-apple-system,"Noto Sans Tamil",sans-serif;padding:18px}
+.wrap{max-width:650px;margin:0 auto}
+header{text-align:center;padding:22px 12px 18px;border-bottom:1px solid #6f5728}
+h1{margin:0;color:var(--gold);font-size:clamp(24px,6vw,34px);letter-spacing:.5px}
+header p{margin:7px 0 0;color:#ddd}
+.tag{color:var(--gold);font-size:14px}
+.card{background:var(--card);border:1px solid #3b3324;border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 8px 25px #0005}
+h2{font-size:19px;color:var(--gold);margin:0 0 16px}
+label{display:block;font-size:14px;color:#e7dfcf;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #51452e;background:#101010;color:white;font:inherit;font-size:16px;min-height:48px}
+button{width:100%;border:0;border-radius:10px;padding:14px;margin-top:12px;font:600 16px inherit;cursor:pointer}
+.primary{background:var(--gold);color:#17120a}
+.secondary{background:#2b2b2b;color:#fff;border:1px solid #62502c}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:#111;border-radius:10px;padding:12px;min-width:0}
+.item span{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+.item strong{font-size:16px;overflow-wrap:anywhere}
+.total{grid-column:1/-1;border:1px solid var(--gold)}
+.total strong{color:var(--gold);font-size:24px}
+.note{color:#aaa;font-size:12px;line-height:1.6}
+#status{min-height:22px;color:var(--gold);font-size:13px}
+footer{text-align:center;color:#aaa;font-size:13px;padding:10px}
+@media(max-width:420px){body{padding:10px}.card{padding:14px}.result{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>TM JEWELLERY</h1>
+<p>திருப்பழுகாமம்</p>
+<div class="tag">நம்பிக்கை • தரம் • நேர்மை</div>
+</header>
+
+<section class="card">
+<h2>✦ அடகு விவரங்கள்</h2>
+<label for="amount">அடகு தொகை (ரூபாய்)</label>
+<input id="amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="உதா: 50000">
+<label for="rate">மாத வட்டி வீதம் (%)</label>
+<input id="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="உதா: 2">
+<label for="pledgeDate">அடகு வைத்த திகதி</label>
+<input id="pledgeDate" type="date">
+<label for="redeemDate">நகையை மீட்கும் திகதி</label>
+<input id="redeemDate" type="date">
+<label for="phone">மொபைல் எண் (விருப்பம்)</label>
+<input id="phone" type="tel" inputmode="tel" placeholder="தொலைபேசி எண்">
+<label for="method">வட்டி கணக்கிடும் முறை</label>
+<select id="method"><option value="half">15 நாட்களுக்கு அரை மாத வட்டி</option><option value="daily">நாட்களின் அடிப்படையில் வட்டி</option></select>
+<button class="primary" id="calculate" type="button">கணக்கிடு</button>
+<div id="status" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card" id="results" hidden>
+<h2>✦ கணக்கீட்டு விபரங்கள்</h2>
+<div class="result">
+<div class="item"><span>அடகு வைத்த திகதி</span><strong id="rPledge">—</strong></div>
+<div class="item"><span>மீட்கும் திகதி</span><strong id="rRedeem">—</strong></div>
+<div class="item"><span>மொத்த நாட்கள்</span><strong id="rDays">—</strong></div>
+<div class="item"><span>கால அளவு</span><strong id="rPeriod">—</strong></div>
+<div class="item"><span>அடகு தொகை</span><strong id="rAmount">—</strong></div>
+<div class="item total"><span>மொத்தம் செலுத்த வேண்டிய தொகை</span><strong id="rTotal">—</strong></div>
+</div>
+<button class="primary" id="whatsapp" type="button">வாட்ஸ்அப் மூலம் பகிரவும்</button>
+<button class="secondary" id="sms" type="button">குறுஞ்செய்தி (SMS) மூலம் பகிரவும்</button>
+<p class="note">பகிரப்படும் தகவலில் வட்டி வீதமும் வட்டி தொகையும் காட்டப்படாது.</p>
+</section>
+<footer>தங்க மீனாட்சி ஜுவல்லரி<br>திருப்பழுகாமம்<br><br>நன்றி மீண்டும் வருக !</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let shareText="";
+const money=n=>"ரூ. "+Number(n).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dateText=d=>new Intl.DateTimeFormat("ta-LK",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
+function dateOnly(value){if(!value)return null;const p=value.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function dayDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+function calculate(){
+ const amount=Number($("amount").value),rate=Number($("rate").value);
+ const start=dateOnly($("pledgeDate").value),end=dateOnly($("redeemDate").value);
+ if(!Number.isFinite(amount)||amount<=0){$("status").textContent="சரியான அடகு தொகையை உள்ளிடவும்.";return;}
+ if(!Number.isFinite(rate)||rate<0){$("status").textContent="சரியான மாத வட்டி வீதத்தை உள்ளிடவும்.";return;}
+ if(!start||!end){$("status").textContent="இரண்டு திகதிகளையும் தேர்வு செய்யவும்.";return;}
+ const days=dayDiff(start,end);
+ if(days<0){$("status").textContent="மீட்கும் திகதி, அடகு வைத்த திகதிக்கு முன்பாக இருக்கக்கூடாது.";return;}
+ let months,period;
+ if($("method").value==="half"){
+   const full=Math.floor(days/30),rem=days%30;
+   months=full+(rem===0?0:(rem<=15?0.5:1));
+   period=full+" மாதம்"+(rem?(" + "+(rem<=15?"அரை மாதம்":"1 மாதம்")):"");
+ }else{
+   months=days/30;
+   period=days+" நாட்கள்";
+ }
+ const interest=amount*(rate/100)*months;
+ const total=amount+interest;
+ $("rPledge").textContent=dateText(start);
+ $("rRedeem").textContent=dateText(end);
+ $("rDays").textContent=days+" நாட்கள்";
+ $("rPeriod").textContent=period;
+ $("rAmount").textContent=money(amount);
+ $("rTotal").textContent=money(total);
+ $("results").hidden=false;
+ $("status").textContent="கணக்கீடு முடிந்தது.";
+ const phone=$("phone").value.trim();
+ shareText="தங்க மீனாட்சி ஜுவல்லரி\nதிருப்பழுகாமம்\n\nஅடகு வைத்த திகதி: "+dateText(start)+
+ "\nமீட்கும் திகதி: "+dateText(end)+"\nமொத்த நாட்கள்: "+days+" நாட்கள்"+
+ "\nகால அளவு: "+period+"\nஅடகு தொகை: "+money(amount)+
+ "\nமொத்தம் செலுத்த வேண்டிய தொகை: "+money(total)+
+ (phone?"\nமொபைல் எண்: "+phone:"")+"\n\nநன்றி மீண்டும் வருக !";
+}
+$("calculate").addEventListener("click",calculate);
+$("whatsapp").addEventListener("click",()=>{if(!shareText)return;location.href="https://wa.me/?text="+encodeURIComponent(shareText);});
+$("sms").addEventListener("click",()=>{if(!shareText)return;location.href="sms:?body="+encodeURIComponent(shareText);});
+const today=new Date();const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("pledgeDate").value=localDate;$("redeemDate").value=localDate;
+})();
+</script>
+</body>
+</html>
